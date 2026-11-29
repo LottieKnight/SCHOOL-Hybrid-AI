@@ -8,6 +8,10 @@ Grade 10–12 CAPS learners on budget Android phones pay for every megabyte. SCH
 
 ## What judges should open
 
+**Live app (no login needed):** open [https://school.ditshego-ventures.co.za/tutor](https://school.ditshego-ventures.co.za/tutor) in Android Chrome or desktop Chrome. Cloud path: ask a question and the chip shows it ran in the cloud (`Ran in the cloud · Gemini`). On-device path: use a recent Chrome with the Gemini Nano Prompt API available (`chrome://flags` → Prompt API for Gemini Nano), tap **Enable on-device AI** once to download the model, then ask a short question and the chip shows it ran on the device. A long answer in Mark My Answer switches to the cloud. On Android, optionally tap **Add to Home screen** to install the PWA. No Play Store invite or APK is required.
+
+To run the tutor locally:
+
 1. `npm install` at the repo root.
 2. Copy `apps/web/.env.example` to `apps/web/.env.local` and fill `NEXT_PUBLIC_FIREBASE_*` from a Firebase project. Leave them empty to see the graceful empty state.
 3. `npm run dev -w apps/web` and open `http://localhost:3000/tutor` on a phone or in Chrome device mode (360×800).
@@ -36,48 +40,26 @@ That needs a Cloudflare API token for the account that owns the zone. `NEXT_PUBL
 
 ## Android and Best Android
 
-Gemini Nano is Chrome's built-in Prompt API (`LanguageModel`). Android System WebView, and an in-app WebView, do not expose that API. The Expo screen at `apps/mobile/app/tutor.tsx` is a native journey (steps, thumb-sized button, plain language). **Start tutor in Chrome** opens an Android intent with `package=com.android.chrome`, falling back to the https URL. Hybrid inference then runs in the same `/tutor` page judges use on the web:
+Judges should use the live installable Chrome PWA. Open [https://school.ditshego-ventures.co.za/tutor](https://school.ditshego-ventures.co.za/tutor) in Android Chrome or desktop Chrome. No login is needed, and no Play Store invite or APK sideloading is required. On Android, tap **Add to Home screen** to install the PWA.
+
+Gemini Nano is Chrome's built-in Prompt API (`LanguageModel`). Android System WebView, and an in-app WebView, do not expose that API, which is why SCHOOL ships as an installable Chrome PWA rather than a WebView wrapper. A Google Play Trusted Web Activity wrapper (`za.co.ditshego.school`) is in draft for post-hackathon release; it is not needed for judging. Hybrid inference runs in the same `/tutor` page on the phone and on the desktop:
 
 - `firebase/ai` `getGenerativeModel` with `InferenceMode.PREFER_ON_DEVICE`
 - on-device path: Gemini Nano through Chrome
-- cloud path: Gemini when the answer is longer than `long_answer_chars`, or the upload is a PDF
+- cloud path: Gemini (`gemini-3.5-flash-lite` by default) when the answer is longer than `long_answer_chars`, or the upload is a PDF
 - the page reads `response.inferenceSource` and shows where the answer ran
-
-Practice → **Hybrid tutor** is the in-app entry (`router.push("/tutor")`).
 
 ### Judge test on a phone
 
-1. Install the preview APK, or run `npx expo start` in `apps/mobile` and open it in Expo Go on Android.
-2. Set `EXPO_PUBLIC_WEB_BASE_URL` to the deployed SCHOOL site (or a LAN URL such as `http://192.168.0.10:3000` while `next dev` is bound to `0.0.0.0`).
-3. Open Practice, tap **Hybrid tutor**, then **Start tutor in Chrome**.
-4. In Chrome, tap **Enable on-device AI** (needs the Prompt API flags on Chrome Canary/Dev or a Chrome build that already has Gemini Nano).
-5. Ask a short question. Confirm the chip says the answer ran on the device. Ask with a long answer or a PDF and confirm the chip says cloud.
-6. Turn on airplane mode and ask a short hint again. On-device should still answer. If the model is not downloaded, the saved topic and `/offline` remain.
-
-### Build an APK
-
-EAS (installable APK, no Play upload):
-
-```bash
-cd apps/mobile
-npx eas-cli build --platform android --profile preview
-```
-
-`eas.json` profile `preview` sets `android.buildType` to `apk`. `development` is also an APK, with the dev client.
-
-Local debug APK (Android SDK and a JDK on the machine):
-
-```bash
-cd apps/mobile
-npm install
-npx expo run:android --variant debug
-```
-
-The debug APK is under `apps/mobile/android/app/build/outputs/apk/debug/`. Release signing stays outside git. Do not commit a keystore.
+1. Open [https://school.ditshego-ventures.co.za/tutor](https://school.ditshego-ventures.co.za/tutor) in Chrome on Android (or in desktop Chrome). No login is needed.
+2. Optionally tap **Add to Home screen** and reopen SCHOOL from the home-screen icon.
+3. Tap **Enable on-device AI** (needs the Prompt API flags on Chrome Canary/Dev, or a Chrome build that already has Gemini Nano). If the on-device model is not available, short questions still run in the cloud and the chip will say so.
+4. Ask a short question. If Nano is ready, confirm the chip says the answer ran on the device. Ask with a long answer or a PDF and confirm the chip says cloud (`Ran in the cloud · Gemini`).
+5. Turn on airplane mode and ask a short hint again. On-device should still answer if the model is downloaded. If the model is not downloaded, the saved topic and `/offline` remain.
 
 ## Three-minute demo
 
-1. 0:00 — Phone on a slow network. Open the installed SCHOOL icon. Bottom **Tutor** button.
+1. 0:00 — Phone on a slow network. Open [https://school.ditshego-ventures.co.za/tutor](https://school.ditshego-ventures.co.za/tutor) in Android Chrome, or the SCHOOL PWA from the home screen if you added it.
 2. 0:20 — Status chip: on-device model. Tap **Enable on-device AI** if it still needs a download.
 3. 0:40 — Photograph a Grade 11 question. The photo is compressed. First hint card appears. Say that the final answer is still hidden.
 4. 1:10 — Swipe to the next hint. Point at the data-saved line in rands.
@@ -92,4 +74,4 @@ The debug APK is under `apps/mobile/android/app/build/outputs/apk/debug/`. Relea
 
 ## What was already in the repo
 
-Lessons, the past-paper catalogue, accounts, and the Expo shell. This branch adds the hybrid tutor and the mobile layout around it. DBE papers and memos stay the government’s copyright. See `docs/PUBLICATION_SAFETY.md` before the repository is made public.
+Lessons, the past-paper catalogue, and accounts. This branch adds the hybrid tutor and the mobile layout around it. Android access for judges is the installable Chrome PWA; a Play Store Trusted Web Activity (`za.co.ditshego.school`) is in draft for post-hackathon release. DBE papers and memos stay the government’s copyright. See `docs/PUBLICATION_SAFETY.md` before the repository is made public.
