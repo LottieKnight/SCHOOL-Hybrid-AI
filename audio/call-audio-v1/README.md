@@ -12,11 +12,13 @@ The whole pack is under 1 MB.
 
 | Directory | What it is | Where to use it |
 | --- | --- | --- |
-| `wav_mulaw_8k/` | 8 kHz mono μ-law WAV (`pcm_mulaw`) | TwiML `<Play>` |
-| `ulaw_raw/` | Headerless μ-law, 8 kHz mono | Base64-encode the file bytes into Media Streams or ConversationRelay media messages |
-| `mp3/` | 22.05 kHz mono MP3 at 48 kbps | Web demos and the submission video |
+| `wav_mulaw_8k/` | 8 kHz mono μ-law WAV (`pcm_mulaw`) | TwiML `<Play>`. Also a hosted `source` for a ConversationRelay `play` message |
+| `ulaw_raw/` | Headerless μ-law, 8 kHz mono | Base64-encode the bytes into a Media Streams `media.payload` (`audio/x-mulaw`, 8 kHz, mono) |
+| `mp3/` | 22.05 kHz mono MP3 at 48 kbps | Web demos and the submission video. Also a hosted `source` for a ConversationRelay `play` message |
 
-Each `ulaw_raw` file is the headerless μ-law payload of the WAV beside it. One byte is one 8 kHz sample (8,000 bytes per second).
+For ConversationRelay, host the WAV or the MP3 and send `{ "type": "play", "source": "<url>" }`. Set `loop` to repeat `hold_loop` while the model is thinking.
+
+Each `ulaw_raw` file is the headerless μ-law payload of the WAV beside it. One byte is one 8 kHz sample (8,000 bytes per second). Media Streams expects that headerless payload.
 
 ## Cues
 
