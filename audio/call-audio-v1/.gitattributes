@@ -1,0 +1,5 @@
+# Raw μ-law has no NUL bytes, so Git's text heuristic would treat it as text
+# and rewrite 0x0D bytes. Keep every audio payload byte-for-byte.
+*.wav binary
+*.ulaw binary
+*.mp3 binary
